@@ -1,5 +1,5 @@
 INCLUDE Irvine32.inc
-; APIs adicionales (las funciones de archivos ya estan en Irvine32)
+
 IFNDEF GetLogicalDrives
 GetLogicalDrives PROTO STDCALL
 ENDIF
@@ -60,11 +60,11 @@ saltoLinea BYTE 13,10
 espacios BYTE 78 DUP(' '),0
 
 .code
-; EAX = atributo, EDX = mensaje. Se limpia toda la consola y se conserva la posicion del mensaje.
+
 MostrarEstado PROC USES eax edx
     push eax
     push edx
-    ; Aplicar el atributo a toda la consola
+   
     call SetTextColor
     call Clrscr
     mov dh,0
@@ -82,8 +82,6 @@ MostrarEstado PROC USES eax edx
     ret
 MostrarEstado ENDP
 
-; Lee una fila byte a byte. EAX: 1=fila, 0=fin, -1=error.
-; Acepta CRLF, LF y ultima fila sin salto de linea.
 LeerLinea PROC USES ebx ecx edx
     mov longitudLinea,0
 siguienteByte:
@@ -123,7 +121,7 @@ lineaIncorrecta:
     ret
 LeerLinea ENDP
 
-; Valida decimal con signo opcional, al menos un digito y punto opcional.
+
 ValidarTemperatura PROC USES esi ecx edx
     mov esi,OFFSET bufferLinea
     xor ecx,ecx
@@ -166,7 +164,7 @@ temperaturaInvalida:
     ret
 ValidarTemperatura ENDP
 
-; EDX=direccion del buffer, ECX=longitud. EAX=1 solo si se escribio todo.
+
 EscribirVerificado PROC USES ecx edx
     LOCAL cantidadEsperada:DWORD
     mov cantidadEsperada,ecx
@@ -183,7 +181,7 @@ escrituraIncorrecta:
     ret
 EscribirVerificado ENDP
 
-; Convierte el numero consecutivo a ASCII para el CSV.
+
 FormatearNumero PROC USES eax ebx ecx edx edi
     mov edi,OFFSET bufferNumero+10
     mov BYTE PTR [edi],0
