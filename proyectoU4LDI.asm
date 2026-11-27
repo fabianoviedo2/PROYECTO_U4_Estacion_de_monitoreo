@@ -434,7 +434,7 @@ esperarRetiro:
     jz esperarRetiro
     test eax,mascaraActiva
     jnz esperarRetiro
-    ; No reprocesar unidades que ya estaban conectadas.
+    
     mov mascaraAnterior,eax
     jmp esperando
 main ENDP
