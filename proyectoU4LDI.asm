@@ -3,12 +3,8 @@ INCLUDE Irvine32.inc
 IFNDEF GetLogicalDrives
 GetLogicalDrives PROTO STDCALL
 ENDIF
-IFNDEF GetPrivateProfileStringA
-GetPrivateProfileStringA PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD
-ENDIF
-IFNDEF GetPrivateProfileIntA
-GetPrivateProfileIntA PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD
-ENDIF
+LeerPerfil PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD
+ValidarTemperatura PROTO STDCALL :DWORD
 IFNDEF GetFileAttributesA
 GetFileAttributesA PROTO STDCALL :DWORD
 ENDIF
@@ -20,10 +16,6 @@ ENDIF
 rutaIni BYTE 'A:\sensor.ini',0
 rutaCsv BYTE 'A:\lecturas.csv',0
 rutaSalida BYTE 'A:\resultados.csv',0
-nombreSeccion BYTE 'sensor',0
-claveSitio BYTE 'SITIO',0
-claveIntervalo BYTE 'INTERVALO_MS',0
-vacio BYTE 0
 sitio BYTE 64 DUP(0)
 intervaloMs DWORD 0
 mascaraAnterior DWORD 0
@@ -64,7 +56,7 @@ espacios BYTE 78 DUP(' '),0
 MostrarEstado PROC USES eax edx
     push eax
     push edx
-   
+    
     call SetTextColor
     call Clrscr
     mov dh,0
@@ -81,6 +73,7 @@ MostrarEstado PROC USES eax edx
     call WriteString
     ret
 MostrarEstado ENDP
+
 
 LeerLinea PROC USES ebx ecx edx
     mov longitudLinea,0
@@ -120,49 +113,6 @@ lineaIncorrecta:
     mov eax,-1
     ret
 LeerLinea ENDP
-
-
-ValidarTemperatura PROC USES esi ecx edx
-    mov esi,OFFSET bufferLinea
-    xor ecx,ecx
-    xor edx,edx
-    cmp BYTE PTR [esi],'-'
-    je omitirSigno
-    cmp BYTE PTR [esi],'+'
-    jne recorrerTemperatura
-omitirSigno:
-    inc esi
-recorrerTemperatura:
-    mov al,[esi]
-    test al,al
-    jz finTemperatura
-    cmp al,'.'
-    jne digitoTemperatura
-    cmp edx,0
-    jne temperaturaInvalida
-    cmp ecx,0
-    je temperaturaInvalida
-    mov edx,1
-    xor ecx,ecx
-    jmp avanzarTemperatura
-digitoTemperatura:
-    cmp al,'0'
-    jb temperaturaInvalida
-    cmp al,'9'
-    ja temperaturaInvalida
-    inc ecx
-avanzarTemperatura:
-    inc esi
-    jmp recorrerTemperatura
-finTemperatura:
-    test ecx,ecx
-    jz temperaturaInvalida
-    mov eax,1
-    ret
-temperaturaInvalida:
-    xor eax,eax
-    ret
-ValidarTemperatura ENDP
 
 
 EscribirVerificado PROC USES ecx edx
@@ -256,28 +206,9 @@ archivosCerrados:
 CerrarArchivos ENDP
 
 ProcesarSesion PROC
-    INVOKE GetPrivateProfileStringA,ADDR nombreSeccion,ADDR claveSitio,ADDR vacio,ADDR sitio,SIZEOF sitio,ADDR rutaIni
+    INVOKE LeerPerfil,ADDR rutaIni,ADDR sitio,SIZEOF sitio,ADDR intervaloMs
     test eax,eax
     jz perfilIncorrecto
-    cmp eax,SIZEOF sitio-1
-    jae perfilIncorrecto
-    ; Evita separadores CSV en el sitio.
-    mov esi,OFFSET sitio
-revisarSitio:
-    mov al,[esi]
-    test al,al
-    jz sitioValido
-    cmp al,','
-    je perfilIncorrecto
-    cmp al,34
-    je perfilIncorrecto
-    inc esi
-    jmp revisarSitio
-sitioValido:
-    INVOKE GetPrivateProfileIntA,ADDR nombreSeccion,ADDR claveIntervalo,0,ADDR rutaIni
-    test eax,eax
-    jle perfilIncorrecto
-    mov intervaloMs,eax
     mov eax,cyan+(black*16)
     mov edx,OFFSET msgDeteccion
     call MostrarEstado
@@ -329,7 +260,7 @@ siguienteFila:
     jz procesoExitoso
     cmp longitudLinea,0
     je siguienteFila
-    call ValidarTemperatura
+    INVOKE ValidarTemperatura,ADDR bufferLinea
     test eax,eax
     jz lecturaIncorrecta
     mov eax,intervaloMs
@@ -384,7 +315,8 @@ estadoError:
     ret
 ProcesarSesion ENDP
 
-main PROC
+PUBLIC EjecutarEstacion
+EjecutarEstacion PROC STDCALL
     mov eax,lightGray+(black*16)
     call SetTextColor
     call Clrscr
@@ -437,5 +369,5 @@ esperarRetiro:
     
     mov mascaraAnterior,eax
     jmp esperando
-main ENDP
-END main
+EjecutarEstacion ENDP
+END
