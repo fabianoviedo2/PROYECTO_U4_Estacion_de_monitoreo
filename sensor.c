@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* El inicio de C inicializa la biblioteca estandar antes de llamar a MASM. */
+
 extern void __stdcall EjecutarEstacion(void);
 int main(void)
 {
@@ -9,7 +9,7 @@ int main(void)
     return 0;
 }
 
-/* Lee el perfil con funciones estandar de C. */
+
 int __stdcall LeerPerfil(const char* ruta, char* sitio,
     unsigned long capacidad, unsigned long* intervalo)
 {
@@ -56,7 +56,7 @@ int __stdcall LeerPerfil(const char* ruta, char* sitio,
     return 1;
 }
 
-/* Valida sin convertir a flotante: conserva exactamente el texto del CSV. */
+
 int __stdcall ValidarTemperatura(const char* s)
 {
     if (*s == '+' || *s == '-') ++s;
